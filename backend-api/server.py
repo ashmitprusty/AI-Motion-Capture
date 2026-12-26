@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 from pymongo import DESCENDING, MongoClient
 
@@ -149,10 +150,18 @@ def get_motion(motion_id: str):
 @app.get("/motions/{motion_id}/bvh")
 def download_bvh(motion_id: str):
     oid = _object_id(motion_id)
-    doc = motions.find_one({"_id": oid}, {"status": 1})
+    doc = motions.find_one({"_id": oid})
     if doc is None:
         raise HTTPException(status_code=404, detail="Motion not found")
     path = OUTPUT_DIR / f"{oid}.bvh"
-    if doc.get("status") != "done" or not path.exists():
+    if doc.get("status") != "done":
         raise HTTPException(status_code=409, detail="Animation is not ready yet")
+    if not path.exists():  # the server's disk is wiped on redeploy, so rebuild from the saved recording
+        process_motion(doc, path, TARGET_FPS)
     return FileResponse(path, media_type="application/octet-stream", filename=f"motion_{oid}.bvh")
+
+
+# In production the built React app is in ./static. This must stay below all API routes.
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+if STATIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="frontend")

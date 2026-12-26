@@ -1,4 +1,5 @@
-const API = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+// Local dev talks to port 8000; the deployed site calls the server it was loaded from.
+const API = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "")).replace(/\/$/, "");
 
 async function asJson(res) {
   if (!res.ok) {

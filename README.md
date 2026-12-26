@@ -50,6 +50,12 @@ npm run dev
 ```
 Open http://localhost:5173 (Chrome/Edge), allow the camera, enter a name, record, stop.
 
+## Deploy on Railway
+1. In the service settings leave **Root Directory** and **Custom Start Command** empty.
+2. Variables: `MONGODB_URI` (required), `MONGODB_DB=motion_capture` (optional). Do not set `VITE_API_URL`.
+3. MongoDB Atlas → Network Access → allow `0.0.0.0/0` and use a strong database password.
+4. Settings → Networking → Generate Domain, then open `/health`: it should say `connected`.
+
 ## Optional — FBX
 `blender --background --python backend-api/tools/bvh_to_fbx.py -- backend-api/outputs/<id>.bvh out.fbx`
 

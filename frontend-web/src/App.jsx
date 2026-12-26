@@ -54,7 +54,7 @@ export default function App() {
             <input
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
-              placeholder="e.g. Ashmit"
+              placeholder="e.g. Ayush"
               maxLength={80}
               disabled={busy}
             />
